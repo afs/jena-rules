@@ -87,7 +87,11 @@ public class ParserJenaRules extends ParserRules {
             return ruleSet;
         }
         catch (ParseException ex) {
-            parserProfile.getErrorHandler().error(ex.getMessage(), ex.currentToken.beginLine, ex.currentToken.beginColumn);
+            // The error is at the token after the last successfully consumed token, if any.
+            var errorToken = (ex.currentToken.next != null)
+                    ? ex.currentToken.next
+                    : ex.currentToken;
+            parserProfile.getErrorHandler().error(ex.getMessage(), errorToken.beginLine, errorToken.beginColumn);
             throw new SRLParseException(ex.getMessage(), ex.currentToken.beginLine, ex.currentToken.beginColumn);
         }
         catch (TokenMgrError tErr) {

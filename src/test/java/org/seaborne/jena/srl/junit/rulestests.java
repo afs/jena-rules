@@ -120,7 +120,7 @@ public class rulestests {
         model.setNsPrefix("rdft", "http://www.w3.org/ns/rdftest#");
         model.setNsPrefix("dc", DC.getURI());
 
-        Resource system = systemURI == null ? model.createResource() : model.createResource(systemURI);
+        Resource system = (systemURI == null) ? model.createResource() : model.createResource(systemURI);
 
         if ( name != null )
             model.add(system, DC.title, name);
@@ -156,6 +156,4 @@ public class rulestests {
         model.add(release, DOAP.homepage, homepage);
         return model;
     }
-
 }
-
