@@ -18,7 +18,7 @@ TOKENS
 
 <DEFAULT> TOKEN : {
 <#WS: " " | "\t" | "\n" | "\r" | "\f">
-| <#WSC: <WS> | <SINGLE_LINE_COMMENT>>
+| <#WSC: <WS> | "#" (~["\n","\r"])* ("\n" | "\r" | "\r\n")>
 | <BOM: "\ufeff">
 }
 

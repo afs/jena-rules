@@ -1519,8 +1519,8 @@ SPECIAL_TOKEN :
 TOKEN: {
   <#WS: " " | "\t" | "\n" | "\r" | "\f">
 |
-  // Whitespace or comment.
-  <#WSC: <WS> | <SINGLE_LINE_COMMENT> >
+  // Whitespace or comment inside a () or []
+  <#WSC: <WS> | "#" (~["\n","\r"])* ("\n"|"\r"|"\r\n") >
 |
   <BOM: "\uFEFF">
 }
