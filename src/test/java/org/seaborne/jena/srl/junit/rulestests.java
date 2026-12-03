@@ -137,8 +137,9 @@ public class rulestests {
         model.add(system, DOAP.homepage, homepage);
         model.add(system, DOAP.developer, who);
         model.add(system, DOAP.maintainer, who);
-        model.add(system, DOAP.shortdesc,  model.createLiteral("RDF and SPARQL triple store", "en"));
-        model.add(system, DOAP.description, model.createLiteral("Apache Jena : RDF system and SPARQL triple store", "en"));
+//        model.add(system, DOAP.shortdesc,  model.createLiteral("SPARQL-RL for Apache Jena", "en"));
+//        model.add(system, DOAP.description, model.createLiteral("Apache Jena : RDF system and SPARQL triple store", "en"));
+        model.add(system, DOAP.description, model.createLiteral("SPARQL-RL for Apache Jena", "en"));
 
         Resource release = model.createResource(DOAP.Version);
         model.add(system, DOAP.release, release);
