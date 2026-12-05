@@ -57,8 +57,8 @@ import org.apache.jena.sparql.expr.* ;
 import org.apache.jena.sparql.path.* ;
 import static org.apache.jena.riot.lang.LangParserLib.*;
 import java.util.*;
-import org.seaborne.jena.srl.lang.parser.srl.SrlParserBase;
-public class SrlJavacc extends SrlParserBase
+import org.seaborne.jena.srl.lang.parser.srl.SRLParserBase;
+public class SrlJavacc extends SRLParserBase
 {}
 PARSER_END(SrlJavacc)
 void RuleSet(): { }

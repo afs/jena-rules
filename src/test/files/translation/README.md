@@ -1,9 +1,13 @@
 # SRL to SPARQL CONSTRUCT: translation examples
 
-Examples for the rule-to-query translation designed in
-[`../translate-rule-to-construct.md`](../translate-rule-to-construct.md)
-(issue [#1303](https://github.com/w3c/data-shapes/issues/1303), appendix
-`#translate-srl-sparql`).
+Examples for the rule-to-query translation of
+[`../ast-to-construct.html`](../ast-to-construct.html)
+(the draft appendix "Translation of SPARQL-RL to SPARQL", section
+`#translate-srl-sparql`; issue
+[#1303](https://github.com/w3c/data-shapes/issues/1303)).
+The text-level translation of
+[`../text-to-construct.html`](../text-to-construct.html) produces the same
+queries.
 
 Each example is a pair of files with the same base name:
 
@@ -15,29 +19,30 @@ entries: `mf:action` is the rule file, `mf:result` the query file.
 
 Executing the query computes `evalRule(R, G, GD)` for that rule
 (`index.html#eval-rule`): one application of the rule, as performed
-repeatedly by rule set evaluation. A header comment in each `.rq` file
-states the dataset to execute the query over:
+repeatedly by rule set evaluation. Every translated query is executed over
+the same dataset — it is not chosen per rule:
 
-* the default graph is the graph the rule body matches — the evaluation
-  graph `GE` for an ordinary rule, the base graph `G0` for a `WHERE DATA`
-  rule;
-* for `NOT DATA` in an ordinary rule, the named graph
-  `<srl:base-graph>` holds the base graph `G0`.
+* the default graph is the graph an ordinary rule body matches — the
+  evaluation graph `GE` during rule set evaluation;
+* the named graph `<urn:srl:base-graph>` holds the base graph `G0`.
+  A `NOT GROUND` element, and the whole body of a `WHERE GROUND` rule,
+  reach the base graph through a `GRAPH` clause in the query.
 
 The queries show the simplified output of the algorithm: the outermost
-scope-closing group is elided when nothing follows it (design note, § 8).
+scope-closing group is elided when nothing follows it (appendix section
+"Simplifications").
 
 | Example           | Demonstrates                                                |
 |-------------------|-------------------------------------------------------------|
 | ex01-patterns     | triple patterns: token-for-token                            |
 | ex02-filter       | `FILTER` in place                                           |
 | ex03-not          | `NOT` → `FILTER NOT EXISTS`                                 |
-| ex04-not-scope    | nested group freezing the scope of a negation               |
-| ex05-not-data     | `NOT DATA` → `GRAPH` over the base graph; with `SET`        |
-| ex06-where-data   | `WHERE DATA` → query executed over the base graph           |
+| ex04-not-scope    | `NOT` in place; a variable local to the negation body       |
+| ex05-not-ground   | `NOT GROUND` → `GRAPH` over the base graph; with `SET`      |
+| ex06-where-ground | `WHERE GROUND` → the whole body inside `GRAPH` over the base graph |
 | ex07-set          | `SET` → `BIND` + `FILTER(BOUND(..))`                        |
 | ex08-group        | `GROUP BY` → sub-`SELECT`; aggregation-error guard          |
-| ex09-group-nokeys | keyless `GROUP`: row-count guard against the empty group    |
+| ex09-group-nokeys | keyless `GROUP`: the implicit group, no `GROUP BY`          |
 | ex10-group-distinct | the `[]` form → `SELECT DISTINCT` over the keys           |
 | ex11-bnode-head   | head blank node: fresh blank node per solution              |
 | ex12-bnode-body   | body blank nodes → fresh variables                          |

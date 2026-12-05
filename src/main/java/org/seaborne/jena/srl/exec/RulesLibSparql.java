@@ -101,7 +101,9 @@ public class RulesLibSparql {
         // An EltGroup shallow copies this list into its input sub-query,
         ElementGroup group = new ElementGroup();
 
-        for ( RuleBodyElement rElt : ruleElts ) {
+        for ( int i = 0 ; i < ruleElts.size() ; i++ ) {
+            // Old style loop - allows testing for the position in the rule elements list.
+            RuleBodyElement rElt = ruleElts.get(i);
             switch (rElt) {
                 // The SPARQL Parser generates ElementPathBlock but ElementTriplesBlock works fine.
                 case EltTriplePattern(var triple) -> group.addTriplePattern(triple);
@@ -113,7 +115,7 @@ public class RulesLibSparql {
                     Element negationElt = new ElementFilter(new E_NotExists(inner));
                     group.addElement(negationElt);
 
-                    // Only needed if not the final rule body element. 
+                    // Only needed if not the final rule body element.
 //                    // Example: RULE {...} WHERE { ?s :p :o . NOT { ?s :q ?y } . ?y :r 123 }
 //                    // SPARQL moves filter to the end-of-group. Need to stop FILTER moving right by SPARQL rules.
 //                    // Create a new accumulating group with the previous group as its first element.
@@ -134,10 +136,12 @@ public class RulesLibSparql {
 
                     boolean emptyGroupKeys = (groupKeys == null || groupKeys.isEmpty() );
 
-                    // Only when there are group keys. A keyless input sub-query has nothing to
-                    // project; the projection-less sub-SELECT loses its project in the algebra and
-                    // the input pattern's variables leak into the group pattern, multiplying the
-                    // aggregate by the number of input rows. The outer join already restricts.
+                    // Better: only do this if the input has a variable that is used
+                    // (e.g. FILTER expression, SET expression, aggregate expression)
+                    // but not bound in the subquery.
+                    // eval-group-11
+                    // eval-group-12
+
                     Query inputQuery = null;
                     if ( group.size() > 0 && ! emptyGroupKeys ) {
                         Query inputQueryX = new Query();
@@ -168,13 +172,11 @@ public class RulesLibSparql {
                             });
                     }
 
-                    // No aggregate? Put in a dummy.
+                    // No aggregate? Put in COUNT(*) as a dummy.
                     if ( aggAssignments.isEmpty() && emptyGroupKeys ) {
                         // Dummy aggregate
                         Var v = varAlloc.allocVar();
                         Aggregator agg = AggregatorFactory.createCount(false);
-                        // SAMPLE better?
-                        // Different query?
                         Expr exprAgg = innerQuery.allocAggregate(agg) ;
                         innerQuery.addResultVar(v, exprAgg);
                     } else {
@@ -206,9 +208,16 @@ public class RulesLibSparql {
 //                        }
 //                    }
                     for ( var synAgg : aggAssignments ) {
-                        Expr v = new ExprVar(synAgg.aggAssignVar());
-                        Expr bound = new E_Bound(v);
-                        group.addElement(new ElementFilter(bound));
+                        switch(synAgg.aggFunction()) {
+                            // Count is safe - never errors (currently - if added later, general expressions can error)
+                            case COUNT, COUNT_DISTINCT -> {}
+                            // These can error.
+                            case MAX, MIN, SUM -> {
+                                Expr v = new ExprVar(synAgg.aggAssignVar());
+                                Expr bound = new E_Bound(v);
+                                group.addElement(new ElementFilter(bound));
+                            }
+                        }
                     }
                 }
             }

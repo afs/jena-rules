@@ -35,7 +35,9 @@ import org.apache.jena.query.*;
 import org.apache.jena.shared.NotFoundException;
 import org.apache.jena.sparql.algebra.Algebra;
 import org.apache.jena.sparql.core.BasicPattern;
+import org.apache.jena.sparql.core.PathBlock;
 import org.apache.jena.sparql.core.QueryCompare;
+import org.apache.jena.sparql.path.PathCompiler;
 import org.apache.jena.sparql.syntax.Element;
 import org.apache.jena.sparql.syntax.ElementPathBlock;
 import org.apache.jena.sparql.syntax.ElementTriplesBlock;
@@ -68,13 +70,17 @@ public class RulesTranslationTest extends AbstractRulesManifestTest {
         this.rulesSyntax = syntax;
     }
 
-
+    // Convert PathBlocks to TripleBlocks.
     static class TransformPathBlockToTripleBlock extends ElementTransformCopyBase {
         @Override
         public Element transform(ElementPathBlock elt) {
-            BasicPattern bgp = new BasicPattern();
 
-            elt.getPattern().getList().forEach(tp->{
+            PathBlock pathBlock = elt.getPattern();
+            // Flatten / and ^ to triples.
+            PathBlock pathBlockFlattened = new PathCompiler().reduce(pathBlock);
+
+            BasicPattern bgp = new BasicPattern();
+            pathBlockFlattened.getList().forEach(tp->{
                 Triple t = tp.asTriple();
                 if ( t == null )
                     throw new QueryException("Complex path found: "+elt.getPattern());
@@ -120,7 +126,7 @@ public class RulesTranslationTest extends AbstractRulesManifestTest {
                 // PathBlock - used by parser - expectedQuery => convert to TriplesBlock form (and proper paths are illegal).
 
                 // ---- 1
-                // Turn a parsed query into the form the translation has (PathBlock to TripleBlock)
+                // Turn a parsed query into the form the translation has (PathBlock to TripleBlock).
                 expectedQuery = QueryTransformOps.transform(expectedQuery, pathToTriples);
                 boolean b = QueryCompare.equals(actualQuery, expectedQuery);
 
@@ -129,10 +135,12 @@ public class RulesTranslationTest extends AbstractRulesManifestTest {
 //                actualQuery =  QueryFactory.create(actualQuery.toString());
 //                boolean b = QueryCompare.equals(actualQuery, expectedQuery);
                 if ( ! b ) {
-                    System.out.println("DIFFERENT : "+manifestEntry.getName());
-                    System.out.println("Expected:");
+                    System.out.println("** DIFFERENT : "+manifestEntry.getName());
+                    System.out.println("== SPARQL_RL:");
+                    System.out.println(srlRuleStr);
+                    System.out.println("== Expected:");
                     System.out.println(expectedQuery);
-                    System.out.println("Actual:");
+                    System.out.println("== jena-rules output:");
                     System.out.println(actualQuery);
                     fail("Queries different");
                 }

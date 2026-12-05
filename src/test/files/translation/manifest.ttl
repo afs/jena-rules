@@ -10,10 +10,6 @@ PREFIX srlt:   <http://www.w3.org/ns/sparql-rl-tests#>
 <>  rdf:type mf:Manifest ;
     rdfs:comment "SPARQL-RL - Translation to SPARQL CONSTRUCT" ;
     mf:entries (
-##    :test_6
-
-
-
         :test_1
         :test_2
         :test_3
@@ -21,9 +17,9 @@ PREFIX srlt:   <http://www.w3.org/ns/sparql-rl-tests#>
         :test_5
         :test_6
         :test_7
-##         :test_8
-##         :test_9
-##         :test_10
+        :test_8
+        :test_9
+        :test_10
         :test_11
         :test_12
         :test_13
@@ -57,15 +53,15 @@ PREFIX srlt:   <http://www.w3.org/ns/sparql-rl-tests#>
    .
 
 :test_5 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex05-not-data.srl" ;
-   mf:action  <ex05-not-data.srl> ;
-   mf:result  <ex05-not-data.rq> ;
+   mf:name    "ex05-not-ground.srl" ;
+   mf:action  <ex05-not-ground.srl> ;
+   mf:result  <ex05-not-ground.rq> ;
    .
 
 :test_6 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex06-where-data.srl" ;
-   mf:action  <ex06-where-data.srl> ;
-   mf:result  <ex06-where-data.rq> ;
+   mf:name    "ex06-where-ground.srl" ;
+   mf:action  <ex06-where-ground.srl> ;
+   mf:result  <ex06-where-ground.rq> ;
    .
 
 :test_7 rdf:type   srlt:RulesPositiveTranslationTest ;
