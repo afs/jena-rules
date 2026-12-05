@@ -28,10 +28,10 @@ import org.apache.jena.sparql.expr.* ;
 import org.apache.jena.sparql.path.* ;
 import static org.apache.jena.riot.lang.LangParserLib.*;
 import java.util.*;
-import org.seaborne.jena.srl.lang.parser.srl.SrlParserBase;
+import org.seaborne.jena.srl.lang.parser.srl.SRLParserBase;
 
 @SuppressWarnings("all")
-public class SrlJavacc extends SrlParserBase implements SrlJavaccConstants {
+public class SrlJavacc extends SRLParserBase implements SrlJavaccConstants {
 
   final public void RuleSet() throws ParseException {
 startRules() ;

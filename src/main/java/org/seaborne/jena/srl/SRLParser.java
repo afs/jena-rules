@@ -35,7 +35,7 @@ import org.seaborne.jena.srl.lang.RulesSyntax;
 import org.seaborne.jena.srl.lang.parser.ParserRules;
 import org.seaborne.jena.srl.lang.parser.SRLParseException;
 import org.seaborne.jena.srl.lang.parser.jena_rules.ParserJenaRules;
-import org.seaborne.jena.srl.lang.parser.srl.ParserSrl;
+import org.seaborne.jena.srl.lang.parser.srl.ParserSRL;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -206,7 +206,7 @@ public class SRLParser {
 
     private static RuleSet parseJavaReader(StringReader jr, String baseURI, ErrorHandler errorHandler, RulesSyntax rulesSyntax) {
         return switch (rulesSyntax) {
-            case SPARQL_RL->ParserSrl.parse(jr, baseURI, errorHandler);
+            case SPARQL_RL->ParserSRL.parse(jr, baseURI, errorHandler);
             case JENA->ParserJenaRules.parse(jr, baseURI, errorHandler);
             default -> { throw new IllegalArgumentException("Syntax"); }
         };
@@ -214,7 +214,7 @@ public class SRLParser {
 
     static RuleSet parseInputStream(InputStream in, String baseURI, ErrorHandler errorHandler, RulesSyntax rulesSyntax) {
         return switch (rulesSyntax) {
-            case SPARQL_RL->ParserSrl.parse(in, baseURI, errorHandler);
+            case SPARQL_RL->ParserSRL.parse(in, baseURI, errorHandler);
             case JENA->ParserJenaRules.parse(in, baseURI, errorHandler);
             default -> { throw new IllegalArgumentException("Syntax"); }
         };

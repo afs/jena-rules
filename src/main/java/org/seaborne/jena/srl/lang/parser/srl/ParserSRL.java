@@ -41,7 +41,7 @@ import org.seaborne.jena.srl.lang.parser.srl.javacc.TokenMgrError;
 import org.slf4j.Logger;
 
 // Class specific parser code
-public class ParserSrl extends ParserRules {
+public class ParserSRL extends ParserRules {
 
     public static RuleSet parse(InputStream in, String baseURI, ErrorHandler errorHandler) {
         SrlJavacc parser = new SrlJavacc(in);

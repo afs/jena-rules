@@ -23,4 +23,4 @@ package org.seaborne.jena.srl.lang.parser.srl;
 
 import org.seaborne.jena.srl.lang.parser.RulesParserBase;
 
-public class SrlParserBase extends RulesParserBase {}
+public class SRLParserBase extends RulesParserBase {}

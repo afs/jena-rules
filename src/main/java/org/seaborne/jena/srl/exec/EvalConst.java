@@ -28,6 +28,6 @@ class EvalConst {
     // SysSRL?
 
     // The input graph in the evaluation dataset.
-    static Node srlBaseDataGraph = NodeFactory.createURI("srl:base-graph");
+    static Node srlBaseDataGraph = NodeFactory.createURI("urn:srl:base-graph");
 
 }
