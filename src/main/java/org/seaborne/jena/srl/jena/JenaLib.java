@@ -26,8 +26,7 @@ import java.util.*;
 import org.apache.jena.atlas.iterator.Iter;
 import org.apache.jena.graph.*;
 import org.apache.jena.sparql.graph.GraphFactory;
-import org.apache.jena.sparql.util.graph.GNode;
-import org.apache.jena.sparql.util.graph.GraphList;
+import org.apache.jena.system.GList;
 import org.apache.jena.util.iterator.ExtendedIterator;
 import org.apache.jena.vocabulary.RDF;
 
@@ -37,37 +36,21 @@ public class JenaLib {
     private static Node CDR = RDF.Nodes.rest;
     private static Node TYPE = RDF.Nodes.type;
 
-    // ==== "GraphList"
-
-    /**
-     * Extract the elements of a list.
-     */
-    // --> G
-//    public static List<Node> getList(Graph graph, Node headNode) {
-//        Objects.requireNonNull(graph);
-//        Objects.requireNonNull(headNode);
-//        List<Triple> triples = new ArrayList<>();
-//        GNode gNode = GNode.create(graph, headNode);
-//        List<Node> x = GraphList.members(gNode);
-//        return x;
-//    }
-
-    public static Node[] getArray(Graph graph, Node headNode) {
+        public static Node[] getArray(Graph graph, Node headNode) {
         Objects.requireNonNull(graph);
         Objects.requireNonNull(headNode);
         List<Triple> triples = new ArrayList<>();
-        GNode gNode = GNode.create(graph, headNode);
-        List<Node> x = GraphList.members(gNode);
+        List<Node> x = GList.members(graph, headNode);
         return x.toArray(Node[]::new);
     }
 
-    // XXX ==> G
+    // XXX ==> G, GList
     /**
-     * Convert a list of nodes into triples, placing them in BPG, returning the head
-     * of the list
+     * Convert a list of nodes into triples, placing them in graph,
+     * returning the head of the list.
      */
-    public static Node listIntoGraph(List<Node> list, Graph graph) {
-        // Forward version.
+    public static Node listIntoGraphFwd(List<Node> list, Graph graph) {
+        // Forward version of createList
         // List ...
         if ( list.size() == 0 )
             return RDF.Nodes.nil;
@@ -93,18 +76,18 @@ public class JenaLib {
     }
 
 
-    // ==> G
+    // ==> G, GList
     /**
      * Build an RDF Collection (RDF list) in a graph based on the java list of nodes.
      * Return the head of the list.
      */
-    public static Node createList(Graph graph, List<Node> elements) {
+    public static Node listIntoGraph(Graph graph, List<Node> elements) {
         Objects.requireNonNull(graph);
         Objects.requireNonNull(elements);
         ListIterator<Node> iter = elements.listIterator(elements.size());
         Node x = NIL;
 
-        // At in reverse order at end of the list which makes the
+        // Iterate in reverse order at end of the list which makes the
         // fwd pointers in rdf:rest work.
         while(iter.hasPrevious()) {
             Node elt = iter.previous();
@@ -116,7 +99,7 @@ public class JenaLib {
         return x;
     }
 
-    public static Node createList(Graph graph, Node... elements) {
+    public static Node listIntoGraph(Graph graph, Node... elements) {
         Objects.requireNonNull(graph);
         Objects.requireNonNull(elements);
         Node x = NIL;
@@ -131,7 +114,7 @@ public class JenaLib {
         return x;
     }
 
-    //==== G
+    //==== G, GList
 
     /**
      * Return all the subjects of a predicate in a graph (no duplicates)

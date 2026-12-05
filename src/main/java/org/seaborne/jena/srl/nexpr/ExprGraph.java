@@ -130,7 +130,7 @@ public class ExprGraph {
                 // Recursive step : arguments to RDF.
                 List<Node> argNodes = args.stream().map(e->exprAsRDF(graph,e)).toList();
 
-                Node argNodeList = JenaLib.createList(graph, argNodes);
+                Node argNodeList = JenaLib.listIntoGraph(graph, argNodes);
                 Node uri = RuleExpr.exprFunctionURI(exf, argNodes.size());
                 Node x = NodeFactory.createBlankNode();
                 graph.add(x, uri, argNodeList);

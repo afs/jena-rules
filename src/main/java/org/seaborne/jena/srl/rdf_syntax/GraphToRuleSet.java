@@ -35,13 +35,13 @@ import org.apache.jena.sparql.core.Var;
 import org.apache.jena.sparql.expr.Expr;
 import org.apache.jena.sparql.graph.NodeConst;
 import org.apache.jena.sparql.util.graph.GNode;
-import org.apache.jena.sparql.util.graph.GraphList;
 import org.apache.jena.system.G;
+import org.apache.jena.system.GList;
 import org.seaborne.jena.srl.Rule;
 import org.seaborne.jena.srl.RuleSet;
 import org.seaborne.jena.srl.lang.RuleBodyElement;
-import org.seaborne.jena.srl.lang.RuleHeadElement;
 import org.seaborne.jena.srl.lang.RuleBodyElement.*;
+import org.seaborne.jena.srl.lang.RuleHeadElement;
 import org.seaborne.jena.srl.lang.RuleHeadElement.EltTripleTemplate;
 import org.seaborne.jena.srl.lang.RuleHeadElement.EltTupleTemplate;
 import org.seaborne.jena.srl.nexpr.ExprGraph;
@@ -138,8 +138,7 @@ public class GraphToRuleSet {
 
     private static List<RuleHeadElement> parseRuleHead(Graph graph, Node headNode) {
         List<RuleHeadElement> headTemplate = new ArrayList<>();
-        GNode gNode = GNode.create(graph, headNode);
-        List<Node> x = GraphList.members(gNode);
+        List<Node> x = GList.members(graph, headNode);
         for ( Node node : x ) {
             if ( G.hasProperty(graph, node, V.subject) ) {
                 if ( SysJenaRules.useRoleTriples )
@@ -218,8 +217,7 @@ public class GraphToRuleSet {
 
     private static List<RuleBodyElement> parseRuleBody(Graph graph, Node bodyNode) {
         List<RuleBodyElement> body = new ArrayList<>();
-        GNode gNode = GNode.create(graph, bodyNode);
-        List<Node> x = GraphList.members(gNode);
+        List<Node> x = GList.members(graph, bodyNode);
         // Mutated
         List<Triple> currentTriples = new ArrayList<>();
         for ( Node node : x ) {
@@ -290,7 +288,7 @@ public class GraphToRuleSet {
         Node list = G.getOneSP(graph, ruleSetNode, V.data);
 
         GNode gnode = GNode.create(graph, list);
-        List<Node> tripleTerms = GraphList.members(gnode);  // Truiple terms.
+        List<Node> tripleTerms = GList.members(graph, list); // Triple terms.
         List<Triple> triples = new ArrayList<>();
         tripleTerms.forEach(tt-> {
             Triple triple = parseDataTriple(graph, tt);

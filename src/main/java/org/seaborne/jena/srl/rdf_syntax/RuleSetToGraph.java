@@ -23,7 +23,6 @@ package org.seaborne.jena.srl.rdf_syntax;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.ListIterator;
 
 import org.apache.jena.atlas.io.IndentedLineBuffer;
 import org.apache.jena.atlas.iterator.Iter;
@@ -42,8 +41,8 @@ import org.seaborne.jena.srl.Rule;
 import org.seaborne.jena.srl.RuleSet;
 import org.seaborne.jena.srl.jena.JenaLib;
 import org.seaborne.jena.srl.lang.RuleBodyElement;
-import org.seaborne.jena.srl.lang.RuleHeadElement;
 import org.seaborne.jena.srl.lang.RuleBodyElement.*;
+import org.seaborne.jena.srl.lang.RuleHeadElement;
 import org.seaborne.jena.srl.nexpr.ExprGraph;
 import org.seaborne.jena.srl.sys.P;
 import org.seaborne.jena.srl.sys.SysJenaRules;
@@ -108,13 +107,13 @@ public class RuleSetToGraph {
             if ( WriteAsTripleTerms ) {
                 // <<( ... )>>
                 List<Node> tripleTerms = Iter.iter(triples).map(triple -> NodeFactory.createTripleTerm(triple)).toList();
-                Node x = JenaLib.createList(graph, tripleTerms);
+                Node x = JenaLib.listIntoGraph(graph, tripleTerms);
                 graph.add(ruleSetNode, V.data, x);
 
             } else {
                 // [ srl;subject ? ; srl:predicate ? ; srl:object ? ]
                 List<Node> triplesNodes = Iter.iter(triples).map(triple -> encodeTriple(graph, triple)).toList();
-                Node x = JenaLib.createList(graph, triplesNodes);
+                Node x = JenaLib.listIntoGraph(graph, triplesNodes);
                 graph.add(ruleSetNode, V.data, x);
             }
         }
@@ -134,7 +133,7 @@ public class RuleSetToGraph {
             tupleData.add(tx);
         });
 
-        Node x = JenaLib.createList(graph, tupleData);
+        Node x = JenaLib.listIntoGraph(graph, tupleData);
         graph.add(ruleSetNode, V.dataTuples, x);
     }
 
@@ -292,16 +291,11 @@ public class RuleSetToGraph {
 
     private static Node tupleAsList(Graph graph, Tuple tuple) {
         List<Node> elts = tuple.terms();
-        Node listTuples = JenaLib.listIntoGraph(elts, graph);
+        Node listTuples = JenaLib.listIntoGraph(graph, elts);
         return listTuples;
     }
 
     private static Node convertTermOrVar(Graph graph, Node node) {
-        // Triple terms
-//        if ( node.isTripleTerm() ) {
-//                // May have variables.
-//        }
-
         if ( node.isConcrete() )
             // Includes concrete triple terms.
             return node;
@@ -320,18 +314,8 @@ public class RuleSetToGraph {
         throw new ShaclException("Node type not recognized:; "+node);
     }
 
-    // Why is this not in GraphList?
-    private static Node list(Graph graph, List<Node> elements) {
-        ListIterator<Node> iter = elements.listIterator(elements.size());
-        Node x = V.NIL;
 
-        while(iter.hasPrevious()) {
-            Node cell = NodeFactory.createBlankNode();
-            Node elt = iter.previous();
-            graph.add(cell, V.CAR, elt);
-            graph.add(cell, V.CDR, x);
-            x = cell;
-        }
-        return x;
+    private static Node list(Graph graph, List<Node> elements) {
+       return JenaLib.listIntoGraph(graph, elements);
     }
 }
