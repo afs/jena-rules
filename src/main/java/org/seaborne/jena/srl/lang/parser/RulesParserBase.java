@@ -105,7 +105,6 @@ public class RulesParserBase extends LangParserBase {
             System.out.println(msg);
         }
     }
-    // The finish "start, end" arguments are position of the start of the syntax element
 
     // ---- Parser state.
 
@@ -448,7 +447,7 @@ public class RulesParserBase extends LangParserBase {
     }
 
     // Triple pattern.
-    private void addBodyEltTiple(Triple triplePattern) {
+    private void addBodyEltTriple(Triple triplePattern) {
         requireNonNull(triplePattern);
         addToBody(new RuleBodyElement.EltTriplePattern(triplePattern));
     }
@@ -641,14 +640,12 @@ public class RulesParserBase extends LangParserBase {
         Triple triple = Triple.create(s, p, o);
         switch(state) {
             case HEAD -> addHeadEltTriple(triple);
-            case BODY -> addBodyEltTiple(Triple.create(s,p,o));
+            case BODY -> addBodyEltTriple(triple);
             case NOT_INNER -> {
-                Triple triplePattern = Triple.create(s,p,o);
-                innerNegationAcc.addLast(new RuleBodyElement.EltTriplePattern(triplePattern));
+                innerNegationAcc.addLast(new RuleBodyElement.EltTriplePattern(triple));
             }
             case GROUP_INNER -> {
-                Triple triplePattern = Triple.create(s,p,o);
-                innerGroupAcc.addLast(new RuleBodyElement.EltTriplePattern(triplePattern));
+                innerGroupAcc.addLast(new RuleBodyElement.EltTriplePattern(triple));
             }
             case DATA -> {
                 if ( ! triple.isConcrete() ) {
