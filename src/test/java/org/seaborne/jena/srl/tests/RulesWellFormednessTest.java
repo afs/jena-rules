@@ -34,7 +34,7 @@ import org.seaborne.jena.srl.sys.WellFormed;
 
 public class RulesWellFormednessTest extends AbstractRulesManifestTest {
 
-    final private boolean expectLegalSyntax;
+    final private boolean expectWellformed;
     final private String testBase;
     //final private Lang lang;
     final private String filename;
@@ -42,7 +42,7 @@ public class RulesWellFormednessTest extends AbstractRulesManifestTest {
     public RulesWellFormednessTest(ManifestEntry entry, String base, boolean positiveTest) {
         super(entry);
         this.testBase = base;
-        this.expectLegalSyntax = positiveTest;
+        this.expectWellformed = positiveTest;
         this.filename = entry.getAction().getURI();
         // RDF vs SHACL-R
         //this.lang = lang;
@@ -67,15 +67,14 @@ public class RulesWellFormednessTest extends AbstractRulesManifestTest {
         // Must pass as valid syntax
         RuleSet ruleSet = parseForTest(filename, base, allowWarnings);
 
-
         try {
             WellFormed.checkWellFormed(ruleSet);
-            if (! expectLegalSyntax ) {
+            if (! expectWellformed ) {
                 printFile(filename);
                 fail("WellFormed check succeeded in a negative test");
             }
         } catch(WellFormed.NotWellFormedException ex) {
-            if ( expectLegalSyntax ) {
+            if ( expectWellformed ) {
                 printFile(filename);
                 System.err.println(ex.getMessage());
                 fail("WellFormed check failed: "+ex.getMessage());

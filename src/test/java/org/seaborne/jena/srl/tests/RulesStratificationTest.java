@@ -36,14 +36,14 @@ import org.seaborne.jena.srl.sys.WellFormed;
 
 public class RulesStratificationTest extends AbstractRulesManifestTest {
 
-    final private boolean expectLegalSyntax;
+    final private boolean expectLegal;
     final private String testBase;
     final private String filename;
 
     public RulesStratificationTest(ManifestEntry entry, String base, boolean positiveTest) {
         super(entry);
         this.testBase = base;
-        this.expectLegalSyntax = positiveTest;
+        this.expectLegal = positiveTest;
         this.filename = entry.getAction().getURI();
     }
 
@@ -71,12 +71,12 @@ public class RulesStratificationTest extends AbstractRulesManifestTest {
         try {
             DependencyGraph depGraph = DependencyGraph.create(ruleSet);
             Stratification.create(ruleSet, depGraph);
-            if (! expectLegalSyntax ) {
+            if (! expectLegal ) {
                 printFile(filename);
                 fail("Stratification step succeeded in a negative test");
             }
         } catch(Stratification.StratificationException ex) {
-            if ( expectLegalSyntax ) {
+            if ( expectLegal ) {
                 printFile(filename);
                 //ex.printStackTrace();
                 fail("Stratification step failed: "+ex.getMessage());
