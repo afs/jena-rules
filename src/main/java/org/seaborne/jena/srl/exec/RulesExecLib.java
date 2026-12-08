@@ -265,6 +265,11 @@ class RulesExecLib {
         GroupProcessor groupProc = new GroupProcessor(groupKeys, groupSplitter, factories);
         Iterator<Binding> results = null;
 
+        if ( ! chainIn.hasNext() ) {
+            // No input => no output.
+            return Iter.nullIterator();
+        }
+
         while(chainIn.hasNext() ) {
             Binding row = chainIn.next();
             // System.out.println("Row = "+row);
