@@ -77,9 +77,27 @@ public class rules_eval extends CmdRules {
     private static ArgDecl argOutput   = new ArgDecl(ArgDecl.HasValue, "output", "out");
     private static ArgDecl argExamine  = new ArgDecl(ArgDecl.NoValue, "examine");
     private static ArgDecl argBase     = new ArgDecl(ArgDecl.HasValue, "base");
-//    private static ArgDecl argSyntax   = new ArgDecl(ArgDecl.HasValue, "syntax");
+    private static ArgDecl argSyntax   = new ArgDecl(ArgDecl.HasValue, "syntax");
+    private static ArgDecl argRules   = new ArgDecl(ArgDecl.HasValue, "rules", "srl", "file");
+    private static ArgDecl argData   = new ArgDecl(ArgDecl.HasValue, "data");
+
+    // Invoke as:
+    //   rules_eval (which is "rules x" or "rules exec" or "rules eval")
+    // The rule file and the data file can be given as arguments or positional on the command line.
+
+    //     rules_eval rulesFile
+    //     rules_eval rulesFile dataFile
+    //     rules_eval --rules rulesFile dataFile
+    //     rules_eval --rules rulesFile
+    //     rules_eval --data dataFile rulesFile
+    //     rules_eval --data dataFile --rules rulesFile
+    //     rules_eval --rules rulesFile --data dataFile
 
     private String baseIRI             = null;
+
+    private String rulesFile = null;
+    private String dataFile = null;
+
 
 //    private Lang lang                  = null;
 //
@@ -93,6 +111,9 @@ public class rules_eval extends CmdRules {
         super.add(argOutput,  "--output=",      "Output formats: RDF(r), SRL(s) (default: SRL)");
         //super.add(argSyntax,  "--syntax=NAME",  "Set syntax (otherwise syntax guessed from file extension)");
         super.add(argBase,    "--base=URI",     "Set the base URI");
+
+        super.add(argRules,   "--rule=file",    "Rule file");
+        super.add(argData,    "--data=file",    "Data file");
     }
 
     @Override
@@ -153,44 +174,50 @@ public class rules_eval extends CmdRules {
              }
          }
 
-         // rules ruleFile [data]
-         // rules --rules F --data F
+         if ( super.contains(argRules) ) {
+             rulesFile = super.getValue(argRules);
+         }
 
-//         if  (positionals.isEmpty() )
-//             // stdin
-//             positionals.add("-");
+         if ( super.contains(argData) ) {
+             dataFile = super.getValue(argData);
+         }
+
+         switch (positionals.size()) {
+             case 0 -> {}
+             case 1 -> {
+                 // One positional argument gives a value to a missing argument.
+                 if ( rulesFile != null ) {
+                     // Treat as dataFile.
+                     if ( dataFile != null )
+                         throw terminateWithError("Rules file and data file already specifed", 1);
+                     dataFile = positionals.get(0);
+                 } else {
+                     // Includes the case of single positional argument.
+                     rulesFile = positionals.get(0);
+                 }
+             }
+             case 2 -> {
+                 if ( rulesFile != null || dataFile != null )
+                     throw terminateWithError("One or both of rules file and data file already specifed", 1);
+                 rulesFile = positionals.get(0);
+                 dataFile = positionals.get(1);
+             }
+             default -> throw new CmdException("Usage: rules exec --rules RulesFile [--data DataFile]");
+         }
+
+         if ( rulesFile == null )
+             throw new CmdException("Usage: rules exec --rules RulesFile [--data DataFile]");
+
+         if ( ! FileOps.exists(rulesFile) )
+             throw new CmdException("No such rules file: "+rulesFile);
+         if ( dataFile != null && ! FileOps.exists(dataFile) )
+             throw new CmdException("No such data file: "+dataFile);
     }
-
 
     @Override
     protected void exec() {
-        // rules ruleFile [data]
-        // rules --rules F --data F
-
-        String rulesFile = null;
-        String dataFile = null;
-
-        switch(positionals.size()) {
-            case 1 -> {
-                rulesFile = positionals.get(0);
-                if ( ! FileOps.exists(rulesFile) )
-                    throw new CmdException("No such file: "+rulesFile);
-            }
-            case 2 -> {
-                rulesFile = positionals.get(0);
-                dataFile = positionals.get(1);
-                if ( ! FileOps.exists(rulesFile) )
-                    throw new CmdException("No such file: "+rulesFile);
-                if ( ! FileOps.exists(dataFile) )
-                    throw new CmdException("No such file: "+dataFile);
-            }
-            default ->
-                throw new CmdException("Usage: rules exec RulesFile [DataFile]");
-        }
-
         RuleSet ruleSet;
         try {
-
             var builder = SRLParser.from(rulesFile);
             if ( baseIRI != null )
                 builder.baseURI(baseIRI);
@@ -252,6 +279,11 @@ public class rules_eval extends CmdRules {
         throw new TerminationException(rc);
     }
 
+    private static TerminationException terminateWithError(String message, int rc) {
+        System.err.print(message);
+        System.err.println();
+        throw new TerminationException(rc);
+    }
 
     private static RulesEngine defaultRulesEngine(Graph baseGraph, RuleSet ruleSet) {
         RulesEngine engine = RulesEngineRegistry.get()
