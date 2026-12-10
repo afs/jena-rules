@@ -528,24 +528,75 @@ public class RulesParserBase extends LangParserBase {
 
     private VarAlloc pathVarAlloc = new VarAlloc(ARQConstants.allocPathVariables);
 
+    // Eventually, a stack
+    private List<ParsedTriple> gathered = new ArrayList<>();
+    private int gathering = 0;
+
+    private record ParsedTriple(Node s, Node p, Node o, int line, int column) {}
+
+    protected void StartGather() {
+        //System.out.println("StartGather");
+        gathering++;
+    }
+
+    protected void StopGather() {
+        //System.out.println("StopGather");
+        gathering--;
+        if ( gathering < 0 )
+            gathering = 0;
+    }
+
+    protected void FlushGather() {
+        //System.out.println("FlushGather");
+        if ( gathering == 0  ) {
+            gathered.forEach(parsed->
+                accTriple(parsed.s(), parsed.p(), parsed.o(), parsed.line(), parsed.column())
+            );
+            gathered.clear();
+        }
+    }
+
+    // XXX Split head triples from body triples.
     protected void emitTriple(Node s, Node p, Path path, Node o, int line, int column) {
-        debug("emitTriple", line, column);
+        debug("emitTriple/path", line, column);
         if ( p != null && path != null ) {
             String str = ParserLib.formatMessage("emitTriple : Both property and path are set", line, column);
             throw new InternalErrorException(str);
         }
 
         if ( p != null ) {
-            accTriple(s, p, o, line, column);
+            emitTriple(s, p, o, line, column);
             return;
         }
-        PathExpand.pathExpand(pathVarAlloc, s, path, o, (_s,_p,_o)->accTriple(_s, _p, _o, line, column));
+        PathExpand.pathExpand(pathVarAlloc, s, path, o, (_s,_p,_o)->emitTriple(_s, _p, _o, line, column));
     }
+
+//    // After path expansion.
+//    protected void emitPatternTriple(Node s, Node p, Node o, int line, int column) {
+//        if ( gathering > 0 ) {
+//            System.out.println ("Gather: "+new ParsedTriple(s, p, o, line, column));
+//            gathered.add(new ParsedTriple(s, p, o, line, column));
+//            return;
+//        }
+//        System.out.println("No Gather: "+new ParsedTriple(s, p, o, line, column));
+//        accTriple(s, p, o, line, column);
+//    }
 
     @Override
     protected void emitTriple(Node s, Node p, Node o, int line, int column) {
-        debug("emitDataTriple", line, column);
+        // - worth it? Or context sensitive operations c.f. emittTuple. emitDataTriple and emitTriple calls emitDataTriple
+        debug("emitTriple", line, column);
+
+        if ( gathering > 0 ) {
+            //System.out.println ("Gather: "+new ParsedTriple(s, p, o, line, column));
+            gathered.add(new ParsedTriple(s, p, o, line, column));
+            return;
+        }
+        //System.out.println("No Gather: "+new ParsedTriple(s, p, o, line, column));
         accTriple(s, p, o, line, column);
+
+
+        //accTriple(s, p, o, line, column);
     }
 
     protected void emitTuple(Tuple tuple, int line, int column) {

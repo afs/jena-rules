@@ -243,7 +243,7 @@ NON-TERMINALS
 // Withdrawn
 // void Rule2() : { Token t;  String uriStr = null; }
 // {
-//    // IF <iri>? DATA? {} THEN {}
+//    // IF <iri>? GROUND? {} THEN {}
 //    t = <IF>
 //    ( uriStr = iri() )?
 //    { startRule(uriStr, t.beginLine, t.beginColumn); }
@@ -369,15 +369,15 @@ NON-TERMINALS
 	PropertyListNotEmptyPattern	:=	( VerbPath | Var ) ObjectListPattern ( <SEMICOLON> ( ( VerbPath | Var ) ObjectListPattern )? )*
 	ObjectListPattern	:=	ObjectPattern ( <COMMA> ObjectPattern )*
 	ObjectPattern	:=	GraphNodePattern AnnotationPattern
+	GraphNodePattern	:=	VarOrRDFTerm
+		|	TriplesNodePattern
+		|	ReifiedTriple
 	TriplesNodePattern	:=	CollectionPattern
 		|	BlankNodePropertyListPattern
 	BlankNodePropertyListPattern	:=	<LBRACKET> PropertyListNotEmptyPattern <RBRACKET>
 	CollectionPattern	:=	<LPAREN> ( GraphNodePattern )+ <RPAREN>
 	AnnotationPattern	:=	( Reifier | AnnotationBlockPattern )*
 	AnnotationBlockPattern	:=	<L_ANN> PropertyListNotEmptyPattern <R_ANN>
-	GraphNodePattern	:=	VarOrRDFTerm
-		|	TriplesNodePattern
-		|	ReifiedTriple
 // ---- End: BodyTriplesBlock
 // ---- Start: Reifiers and triple terms.
 // The rules with variables and without paths share between

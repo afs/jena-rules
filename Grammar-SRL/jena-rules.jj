@@ -149,7 +149,7 @@ void Rule() : { Token t; String uriStr = null; }
 // Withdrawn
 // void Rule2() : { Token t;  String uriStr = null; }
 // {
-//    // IF <iri>? DATA? {} THEN {}
+//    // IF <iri>? GROUND? {} THEN {}
 //    t = <IF>
 //    ( uriStr = iri() )?
 //    { startRule(uriStr, t.beginLine, t.beginColumn); }
@@ -767,9 +767,20 @@ void ObjectListPattern(Node s, Node p, Path path): { Node o ; }
 }
 void ObjectPattern(Node s, Node p, Path path): { Node o ; }
 {
+  { StartGather(); }
   o = GraphNodePattern()
+  { StopGather(); }
   { emitTriple(s, p, path, o, token.beginLine, token.beginColumn); }
+  { FlushGather(); }
   AnnotationPattern(s, p, path, o)
+}
+Node GraphNodePattern() : { Node n ; }
+{
+  n = VarOrRDFTerm() { return n ; }
+|
+  n = TriplesNodePattern() { return n ; }
+|
+  n = ReifiedTriple() { return n ; }
 }
 Node TriplesNodePattern() : { Node n ; }
 {
@@ -831,14 +842,6 @@ void AnnotationBlockPattern(Node reifId) : { }
    <L_ANN>
       PropertyListNotEmptyPattern(reifId)
    <R_ANN>
-}
-Node GraphNodePattern() : { Node n ; }
-{
-  n = VarOrRDFTerm() { return n ; }
-|
-  n = TriplesNodePattern() { return n ; }
-|
-  n = ReifiedTriple() { return n ; }
 }
 // ---- End: BodyTriplesBlock
 // ---- Start: Reifiers and triple terms.

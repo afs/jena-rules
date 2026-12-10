@@ -21,10 +21,14 @@
 
 package org.seaborne.jena.srl.exec;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.jena.atlas.lib.NotImplemented;
 import org.apache.jena.graph.Graph;
+import org.apache.jena.graph.Node;
+import org.apache.jena.graph.Triple;
 import org.apache.jena.query.Query;
 import org.apache.jena.sparql.core.*;
 import org.apache.jena.sparql.expr.E_Bound;
@@ -42,6 +46,7 @@ import org.seaborne.jena.srl.RuleBody;
 import org.seaborne.jena.srl.lang.RuleBodyElement;
 import org.seaborne.jena.srl.lang.RuleBodyElement.*;
 import org.seaborne.jena.srl.lang.parser.SynAggregationAssignment;
+import org.seaborne.jena.srl.tuples.Tuple;
 
 /**
  * Support for translation of SPARQL-RL Rules into executable SPARQL query or update.
@@ -100,14 +105,18 @@ public class RulesLibSparql {
         // new elements.
         // An EltGroup shallow copies this list into its input sub-query,
         ElementGroup group = new ElementGroup();
+        int ruleEltsSize = ruleElts.size();
 
-        for ( int i = 0 ; i < ruleElts.size() ; i++ ) {
+        for ( int i = 0 ; i < ruleEltsSize ; i++ ) {
+            boolean lastElement = (i == ruleEltsSize-1 );
             // Old style loop - allows testing for the position in the rule elements list.
             RuleBodyElement rElt = ruleElts.get(i);
             switch (rElt) {
                 // The SPARQL Parser generates ElementPathBlock but ElementTriplesBlock works fine.
-                case EltTriplePattern(var triple) -> group.addTriplePattern(triple);
-                case EltTuplePattern(var tuple) -> { throw new NotImplemented("Tuples in SPARQL translation"); }
+                case EltTriplePattern(var triple) -> { group.addTriplePattern(triple); }
+
+                case EltTuplePattern(var tuple) -> throw new NotImplemented("Tuples in SPARQL translation");
+
                 case EltFilter(var expr) -> group.addElement(new ElementFilter(expr));
                 case EltNegation(var innerBody, boolean grounded ) -> {
                     // NOT GROUND handled by ruleBodyToElementGroup which will wrap the innerBody in a GRAPH <baseURI>
@@ -130,95 +139,14 @@ public class RulesLibSparql {
                     Expr v = new ExprVar(assignedVar);
                     Expr bound = new E_Bound(v);
                     group.addElement(new ElementFilter(bound));
+                    if ( !lastElement )
+                        group = closePattern(group);
+
                 }
                 case EltGroup(List<Var> groupKeys, List<RuleBodyElement> pattern, List<SynAggregationAssignment> aggAssignments) -> {
-                    // GROUP, no keys : make a special case?
-
-                    boolean emptyGroupKeys = (groupKeys == null || groupKeys.isEmpty() );
-
-                    // Better: only do this if the input has a variable that is used
-                    // (e.g. FILTER expression, SET expression, aggregate expression)
-                    // but not bound in the subquery.
-                    // eval-group-11
-                    // eval-group-12
-
-                    Query inputQuery = null;
-                    if ( group.size() > 0 && ! emptyGroupKeys ) {
-                        Query inputQueryX = new Query();
-                        inputQueryX.setQuerySelectType();
-                        // Shallow copy
-                        ElementGroup eg = new ElementGroup();
-                        eg.getElements().addAll(group.getElements());
-                        inputQueryX.setQueryPattern(eg);
-                        groupKeys.forEach(var -> {
-                            inputQueryX.addResultVar(var);
-                        });
-                        inputQueryX.ensureResultVars();
-                        inputQueryX.setDistinct(true);
-                        inputQuery = inputQueryX;
-                    }
-
-                    ElementGroup inner = ruleBodyToElementGroup(pattern, false, varAlloc);
-                    if ( inputQuery != null )
-                        inner.getElements().add(0, new ElementSubQuery(inputQuery));
-
-                    Query innerQuery = new Query();
-                    innerQuery.setQuerySelectType();
-                    innerQuery.setQueryPattern(inner);
-                    if ( ! emptyGroupKeys ) {
-                        groupKeys.forEach(var -> {
-                            innerQuery.addGroupBy(var);     // GROUP BY ?var
-                            innerQuery.addResultVar(var);   // SELECT ?var
-                            });
-                    }
-
-                    // No aggregate? Put in COUNT(*) as a dummy.
-                    if ( aggAssignments.isEmpty() && emptyGroupKeys ) {
-                        // Dummy aggregate
-                        Var v = varAlloc.allocVar();
-                        Aggregator agg = AggregatorFactory.createCount(false);
-                        Expr exprAgg = innerQuery.allocAggregate(agg) ;
-                        innerQuery.addResultVar(v, exprAgg);
-                    } else {
-                        aggAssignments.forEach(synAgg ->{
-                            Var v = synAgg.aggAssignVar();
-                            Expr e = synAgg.aggExpr();
-                            Aggregator agg = switch(synAgg.aggFunction()) {
-                                case COUNT -> { yield (e == null) ? AggregatorFactory.createCount(false) : AggregatorFactory.createCountExpr(false,  e); }
-                                case COUNT_DISTINCT -> { yield (e == null) ? AggregatorFactory.createCount(true) : AggregatorFactory.createCountExpr(true,  e); }
-                                case MAX -> AggregatorFactory.createMax(false, e);
-                                case MIN -> AggregatorFactory.createMin(false, e);
-                                case SUM -> AggregatorFactory.createSum(false, e);
-                            };
-                            Expr exprAgg = innerQuery.allocAggregate(agg) ;
-                            innerQuery.addResultVar(v, exprAgg);
-                        });
-                    }
-                    innerQuery.ensureResultVars();
-                    ElementSubQuery eltSubQuery = new ElementSubQuery(innerQuery);
-                    group.addElement(eltSubQuery);
-
-                    // By well-formedness, Group keys can't be unbound after the sub-query is joined to the input.
-//                    // This is not necessary:
-//                    if ( groupKeys != null ) {
-//                        for ( Var var : groupKeys ) {
-//                            Expr v = new ExprVar(var);
-//                            Expr bound = new E_Bound(v);
-//                            group.addElement(new ElementFilter(bound));
-//                        }
-//                    }
-                    for ( var synAgg : aggAssignments ) {
-                        switch(synAgg.aggFunction()) {
-                            // Count is safe - never errors (currently - if added later, general expressions can error)
-                            case COUNT, COUNT_DISTINCT -> {}
-                            // These can error.
-                            case MAX, MIN, SUM -> {
-                                Expr v = new ExprVar(synAgg.aggAssignVar());
-                                Expr bound = new E_Bound(v);
-                                group.addElement(new ElementFilter(bound));
-                            }
-                        }
-                    }
+                    addElementForGroupAggregate(group, groupKeys, pattern, aggAssignments, varAlloc);
+                    if ( !lastElement && ! aggAssignments.isEmpty() )
+                        group = closePattern(group);
                 }
             }
         }
@@ -231,11 +159,159 @@ public class RulesLibSparql {
         return group;
     }
 
+    // Seal a translation. This is necessary after assignment in case the variable is
+    // used in a triple patterns afterwards in which case the FILTER BOUND floating
+    // to the end of the pattern group will change meaning.
+    // May be omitted if this is for the last rule element.
+    private static ElementGroup closePattern(ElementGroup group) {
+        ElementGroup sealed = new ElementGroup();
+        sealed.addElement(group);
+        return sealed;
+    }
+
+    private static void addVarInScope(Set<Var> inScope, Node node) {
+        if ( Var.isVar(node) )
+        inScope.add(Var.alloc(node));
+    }
+
+    // Having a separate function makes it easier to have early return
+    private static void addElementForGroupAggregate(ElementGroup group, List<Var> groupKeys, List<RuleBodyElement> pattern,
+                                                      List<SynAggregationAssignment> aggAssignments, VarAlloc varAlloc) {
+        // GROUP, no keys : make a special case?
+
+        boolean emptyGroupKeys = (groupKeys == null || groupKeys.isEmpty() );
+
+        // Better: only do this if the input has a variable that is used
+        // (e.g. FILTER expression, SET expression, aggregate expression)
+        // but not bound in the subquery.
+        // eval-group-11
+        // eval-group-12
+
+        //Special case: group.size() == 0 && ! emptyGroupKeys
+
+        // Simplication: no aggregated -> calculate keys.
+        //  If no aggregates, we can use a key subquery, and don't need the full pattern as a SPARQL Query GROUP BY
+        if ( aggAssignments.isEmpty() ) {
+            if ( emptyGroupKeys ) {
+                // Nothing to do!
+                return;
+            }
+            // Sub-query to calculate group keys.
+            ElementGroup inner = ruleBodyToElementGroup(pattern, false, varAlloc);
+            Query groupKeysQuery = new Query();
+            groupKeysQuery.setDistinct(true);
+            groupKeysQuery.setQueryPattern(inner);
+            groupKeysQuery.setQuerySelectType();
+            groupKeysQuery.ensureResultVars();
+            // XXX
+            if ( ! emptyGroupKeys ) {
+                groupKeys.forEach(var -> {
+                    groupKeysQuery.addResultVar(var);   // SELECT ?var
+                });
+            }
+            group.addElement(new ElementSubQuery(groupKeysQuery));
+            return;
+        }
+
+        // There are aggregates.
+        // Are all the keys in the pattern, or are some coming from the input?
+        // Key sub-query. Only needed if there is a key from outside.
+        Set<Var> patternVars = varsOfGroupPattern(pattern);
+        boolean buildKeySubQuery = ! emptyGroupKeys && ! patternVars.containsAll(groupKeys);
+
+        Query keysSubQuery = null;
+        if ( buildKeySubQuery ) {
+            Query inputQueryX = new Query();
+            inputQueryX.setQuerySelectType();
+            // Shallow copy
+            ElementGroup eg = new ElementGroup();
+            eg.getElements().addAll(group.getElements());
+            inputQueryX.setQueryPattern(eg);
+            groupKeys.forEach(var -> {
+                inputQueryX.addResultVar(var);
+            });
+            inputQueryX.ensureResultVars();
+            inputQueryX.setDistinct(true);
+            keysSubQuery = inputQueryX;
+        }
+
+        ElementGroup inner = ruleBodyToElementGroup(pattern, false, varAlloc);
+        if ( keysSubQuery != null )
+            inner.getElements().add(0, new ElementSubQuery(keysSubQuery));
+
+        Query innerQuery = new Query();
+        innerQuery.setQuerySelectType();
+        innerQuery.setQueryPattern(inner);
+        if ( ! emptyGroupKeys ) {
+            groupKeys.forEach(var -> {
+                innerQuery.addGroupBy(var);     // GROUP BY ?var
+                innerQuery.addResultVar(var);   // SELECT ?var
+                });
+        }
+
+        // There are aggregates
+        aggAssignments.forEach(synAgg ->{
+            Var v = synAgg.aggAssignVar();
+            Expr e = synAgg.aggExpr();
+            Aggregator agg = switch(synAgg.aggFunction()) {
+                case COUNT -> { yield (e == null) ? AggregatorFactory.createCount(false) : AggregatorFactory.createCountExpr(false,  e); }
+                case COUNT_DISTINCT -> { yield (e == null) ? AggregatorFactory.createCount(true) : AggregatorFactory.createCountExpr(true,  e); }
+                case MAX -> AggregatorFactory.createMax(false, e);
+                case MIN -> AggregatorFactory.createMin(false, e);
+                case SUM -> AggregatorFactory.createSum(false, e);
+            };
+            Expr exprAgg = innerQuery.allocAggregate(agg) ;
+            innerQuery.addResultVar(v, exprAgg);
+        });
+        innerQuery.ensureResultVars();
+        ElementSubQuery eltSubQuery = new ElementSubQuery(innerQuery);
+        group.addElement(eltSubQuery);
+
+        // Check for evaluation errors
+        for ( var synAgg : aggAssignments ) {
+            switch(synAgg.aggFunction()) {
+                // Count is safe - never errors (currently - if expressions added later, errors can occur)
+                case COUNT, COUNT_DISTINCT -> {}
+                // These can error.
+                case MAX, MIN, SUM -> {
+                    Expr v = new ExprVar(synAgg.aggAssignVar());
+                    Expr bound = new E_Bound(v);
+                    group.addElement(new ElementFilter(bound));
+                }
+            }
+        }
+    }
+
+    /** Find the variables in a group pattern */
+    private static Set<Var> varsOfGroupPattern(List<RuleBodyElement> pattern) {
+        Set<Var> patternVars = new HashSet<>();
+        for ( RuleBodyElement innerElt : pattern) {
+            switch(innerElt) {
+                // RuleBodyElements that can set a variable.
+                case RuleBodyElement.EltTriplePattern(Triple triplePattern) -> {
+                    addVarInScope(patternVars, triplePattern.getSubject());
+                    addVarInScope(patternVars, triplePattern.getPredicate());
+                    addVarInScope(patternVars, triplePattern.getObject());
+                }
+                case RuleBodyElement.EltTuplePattern(Tuple tuplePattern) -> {
+                    for ( int i = 0 ; i < tuplePattern.size(); i++ ) {
+                        addVarInScope(patternVars, tuplePattern.get(i));
+                    }
+                }
+                case RuleBodyElement.EltAssignment(Var var, Expr expression) -> {
+                    patternVars.add(var);
+                }
+                // No GROUP inside GROUP.
+                default -> {}
+            }
+        }
+        return patternVars;
+    }
+
     /*package*/ static DatasetGraph buildDataset(Graph evalGraph, Graph inputGraph) {
         DatasetGraph dsg = DatasetGraphFactory.createGeneral(evalGraph);
         if ( inputGraph != null )
             dsg.addGraph(EvalConst.srlBaseDataGraph, inputGraph);
         return dsg;
     }
-
 }

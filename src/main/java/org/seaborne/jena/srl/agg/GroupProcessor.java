@@ -59,18 +59,17 @@ public class GroupProcessor {
         this.aggregatorFactories = Objects.requireNonNull(aggregatorFactories);
     }
 
-    /** Called at the start of reduction */
-    public void startReceive() {}
-
-    /**
-     * Reset for next row.
-     * Having this, rather than a new object allows for caching in this GroupProcessor object.
-     */
-    public void nextRow(Binding row) {
+    /** Called at the start of reduction for each input row*/
+    public void startReceive(Binding row) {
         this.currentGroupRow = row;
         groups.clear();
     }
 
+    // Old
+//    public void nextRow(Binding row) {
+//        this.currentGroupRow = row;
+//        groups.clear();
+//    }
     public void receive(Binding binding) {
         // System.out.println("receive: "+binding);
         GroupKey groupKey = splitter.groupKey(binding);

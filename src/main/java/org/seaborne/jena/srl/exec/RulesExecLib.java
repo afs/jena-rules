@@ -274,9 +274,7 @@ class RulesExecLib {
             Binding row = chainIn.next();
             // System.out.println("Row = "+row);
             // reset
-            groupProc.startReceive();
-
-            groupProc.nextRow(row);
+            groupProc.startReceive(row);
             Binding row2 = (groupKeys != null) ? new BindingProject(groupKeys, row) : BindingFactory.binding();
             Iterator<Binding> chainInner = evalBodyBinding(evalGraph, tupleStore, evalGraph, row2, aggPattern, rCxt);
             if ( false ) {
