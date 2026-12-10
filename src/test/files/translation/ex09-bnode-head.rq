@@ -1,4 +1,4 @@
-# Translation of ex11-bnode-head.srl
+# Translation of ex09-bnode-head.srl
 # Execute over: default graph = the graph the rule body matches.
 #
 # The template blank node carries over unchanged: CONSTRUCT creates a fresh

@@ -1,5 +1,6 @@
 # Translation example: blank nodes in the rule body.
-# Body blank nodes behave as variables ("treating blank nodes as variables").
+# A body blank node is carried into the query unchanged; SPARQL matches it
+# as a variable, the reading evaluation gives it.
 
 PREFIX : <http://example/>
 

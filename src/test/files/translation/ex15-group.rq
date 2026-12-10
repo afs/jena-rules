@@ -1,4 +1,4 @@
-# Translation of ex08-group.srl
+# Translation of ex15-group.srl
 # Execute over: default graph = the graph the rule body matches.
 #
 # The group element becomes an uncorrelated sub-SELECT, joined on the group

@@ -1,4 +1,4 @@
-# Translation of ex14-path-inverse.srl
+# Translation of ex12-path-inverse.srl
 # Execute over: default graph = the graph the rule body matches.
 #
 # An inverse path carries over unchanged.  Expanded, it is one triple

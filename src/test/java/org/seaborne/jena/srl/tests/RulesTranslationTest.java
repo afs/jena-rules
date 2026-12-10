@@ -131,7 +131,7 @@ public class RulesTranslationTest extends AbstractRulesManifestTest {
                 boolean b = QueryCompare.equals(actualQuery, expectedQuery);
 
                 // ---- 2
-//                // rebuild via string
+                // rebuild via string
 //                actualQuery =  QueryFactory.create(actualQuery.toString());
 //                boolean b = QueryCompare.equals(actualQuery, expectedQuery);
                 if ( ! b ) {

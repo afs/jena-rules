@@ -10,116 +10,130 @@ PREFIX srlt:   <http://www.w3.org/ns/sparql-rl-tests#>
 <>  rdf:type mf:Manifest ;
     rdfs:comment "SPARQL-RL - Translation to SPARQL CONSTRUCT" ;
     mf:entries (
-        :test_1
-        :test_2
-        :test_3
-        :test_4
-        :test_5
-        :test_6
-        :test_7
-        :test_8
-        :test_9
-        :test_10
-        :test_11
-        :test_12
-        :test_13
-        :test_14
-        :test_15
-        :test_16
+        :example_1
+        :example_2
+        :example_3
+        :example_4
+        :example_5
+        :example_6
+        :example_7
+        :example_8
+        :example_9
+        :example_10
+        :example_11
+        :example_12
+        :example_13
+        :example_14
+        :example_15
+        :example_16
+        :example_17
+        :example_18
     ) .
 
-:test_1 rdf:type   srlt:RulesPositiveTranslationTest ;
+:example_1 rdf:type   srlt:RulesPositiveTranslationTest ;
    mf:name    "ex01-patterns.srl" ;
    mf:action  <ex01-patterns.srl> ;
    mf:result  <ex01-patterns.rq> ;
    .
 
-:test_2 rdf:type   srlt:RulesPositiveTranslationTest ;
+:example_2 rdf:type   srlt:RulesPositiveTranslationTest ;
    mf:name    "ex02-filter.srl" ;
    mf:action  <ex02-filter.srl> ;
    mf:result  <ex02-filter.rq> ;
    .
 
-:test_3 rdf:type   srlt:RulesPositiveTranslationTest ;
+:example_3 rdf:type   srlt:RulesPositiveTranslationTest ;
    mf:name    "ex03-not.srl" ;
    mf:action  <ex03-not.srl> ;
    mf:result  <ex03-not.rq> ;
    .
 
-:test_4 rdf:type   srlt:RulesPositiveTranslationTest ;
+:example_4 rdf:type   srlt:RulesPositiveTranslationTest ;
    mf:name    "ex04-not-scope.srl" ;
    mf:action  <ex04-not-scope.srl> ;
    mf:result  <ex04-not-scope.rq> ;
    .
 
-:test_5 rdf:type   srlt:RulesPositiveTranslationTest ;
+:example_5 rdf:type   srlt:RulesPositiveTranslationTest ;
    mf:name    "ex05-not-ground.srl" ;
    mf:action  <ex05-not-ground.srl> ;
    mf:result  <ex05-not-ground.rq> ;
    .
 
-:test_6 rdf:type   srlt:RulesPositiveTranslationTest ;
+:example_6 rdf:type   srlt:RulesPositiveTranslationTest ;
    mf:name    "ex06-where-ground.srl" ;
    mf:action  <ex06-where-ground.srl> ;
    mf:result  <ex06-where-ground.rq> ;
    .
 
-:test_7 rdf:type   srlt:RulesPositiveTranslationTest ;
+:example_7 rdf:type   srlt:RulesPositiveTranslationTest ;
    mf:name    "ex07-set.srl" ;
    mf:action  <ex07-set.srl> ;
    mf:result  <ex07-set.rq> ;
    .
 
-:test_8 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex08-group.srl" ;
-   mf:action  <ex08-group.srl> ;
-   mf:result  <ex08-group.rq> ;
+:example_8 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex08-set-scope.srl" ;
+   mf:action  <ex08-set-scope.srl> ;
+   mf:result  <ex08-set-scope.rq> ;
    .
 
-:test_9 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex09-group-nokeys.srl" ;
-   mf:action  <ex09-group-nokeys.srl> ;
-   mf:result  <ex09-group-nokeys.rq> ;
+:example_9 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex09-bnode-head.srl" ;
+   mf:action  <ex09-bnode-head.srl> ;
+   mf:result  <ex09-bnode-head.rq> ;
    .
 
-:test_10 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex10-group-distinct.srl" ;
-   mf:action  <ex10-group-distinct.srl> ;
-   mf:result  <ex10-group-distinct.rq> ;
+:example_10 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex10-bnode-body.srl" ;
+   mf:action  <ex10-bnode-body.srl> ;
+   mf:result  <ex10-bnode-body.rq> ;
    .
 
-:test_11 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex11-bnode-head.srl" ;
-   mf:action  <ex11-bnode-head.srl> ;
-   mf:result  <ex11-bnode-head.rq> ;
+:example_11 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex11-path-seq.srl" ;
+   mf:action  <ex11-path-seq.srl> ;
+   mf:result  <ex11-path-seq.rq> ;
    .
 
-:test_12 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex12-bnode-body.srl" ;
-   mf:action  <ex12-bnode-body.srl> ;
-   mf:result  <ex12-bnode-body.rq> ;
+:example_12 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex12-path-inverse.srl" ;
+   mf:action  <ex12-path-inverse.srl> ;
+   mf:result  <ex12-path-inverse.rq> ;
    .
 
-:test_13 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex13-path-seq.srl" ;
-   mf:action  <ex13-path-seq.srl> ;
-   mf:result  <ex13-path-seq.rq> ;
+:example_13 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex13-path.srl" ;
+   mf:action  <ex13-path.srl> ;
+   mf:result  <ex13-path.rq> ;
    .
 
-:test_14 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex14-path-inverse.srl" ;
-   mf:action  <ex14-path-inverse.srl> ;
-   mf:result  <ex14-path-inverse.rq> ;
+:example_14 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex14-path-inverse-seq.srl" ;
+   mf:action  <ex14-path-inverse-seq.srl> ;
+   mf:result  <ex14-path-inverse-seq.rq> ;
    .
 
-:test_15 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex15-path.srl" ;
-   mf:action  <ex15-path.srl> ;
-   mf:result  <ex15-path.rq> ;
+:example_15 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex15-group.srl" ;
+   mf:action  <ex15-group.srl> ;
+   mf:result  <ex15-group.rq> ;
    .
 
-:test_16 rdf:type   srlt:RulesPositiveTranslationTest ;
-   mf:name    "ex16-path-inverse-seq.srl" ;
-   mf:action  <ex16-path-inverse-seq.srl> ;
-   mf:result  <ex16-path-inverse-seq.rq> ;
+:example_16 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex16-group-nokeys.srl" ;
+   mf:action  <ex16-group-nokeys.srl> ;
+   mf:result  <ex16-group-nokeys.rq> ;
+   .
+
+:example_17 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex17-group-distinct.srl" ;
+   mf:action  <ex17-group-distinct.srl> ;
+   mf:result  <ex17-group-distinct.rq> ;
+   .
+
+:example_18 rdf:type   srlt:RulesPositiveTranslationTest ;
+   mf:name    "ex18-group-outer-key.srl" ;
+   mf:action  <ex18-group-outer-key.srl> ;
+   mf:result  <ex18-group-outer-key.rq> ;
    .

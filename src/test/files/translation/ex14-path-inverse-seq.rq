@@ -1,11 +1,11 @@
-# Translation of ex16-path-inverse-seq.srl
+# Translation of ex14-path-inverse-seq.srl
 # Execute over: default graph = the graph the rule body matches.
 #
 # An inverse applied to a sequence carries over unchanged.  A translator
-# that expands paths to triple patterns with fresh variables would emit
+# that expands paths to triple patterns with fresh blank nodes would emit
 # the sequence with the subject and object exchanged:
-#     ?team :owns ?_p0 .
-#     ?_p0 :exposedTo ?v .
+#     ?team :owns _:p0 .
+#     _:p0 :exposedTo ?v .
 
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX :    <http://example/>

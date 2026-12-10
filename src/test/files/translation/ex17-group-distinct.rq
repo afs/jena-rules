@@ -1,4 +1,4 @@
-# Translation of ex10-group-distinct.srl
+# Translation of ex17-group-distinct.srl
 # Execute over: default graph = the graph the rule body matches.
 #
 # The "[]" form becomes SELECT DISTINCT over the group keys: one row per

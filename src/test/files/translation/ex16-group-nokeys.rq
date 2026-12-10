@@ -1,4 +1,4 @@
-# Translation of ex09-group-nokeys.srl
+# Translation of ex16-group-nokeys.srl
 # Execute over: default graph = the graph the rule body matches.
 #
 # With no keys the group element forms exactly one group, the implicit

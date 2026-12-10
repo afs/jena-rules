@@ -1,0 +1,5 @@
+#!/usr/bin/bash
+
+DIR="$HOME/W3C/SHACL/rules-shacl-wg/sparql12-rl/example-translations"
+rm -rf translation
+cp -R "$DIR" translation
