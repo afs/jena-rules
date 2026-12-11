@@ -1974,7 +1974,7 @@ Node cell = createListNode( beginLine, beginColumn) ;
       if ( listHead == nRDFnil )
          listHead = cell ;
       if ( lastCell != null )
-        emitTriple(lastCell, nRDFrest, cell, token.beginLine, token.beginColumn) ;
+        emitTripleList(lastCell, nRDFrest, cell, token.beginLine, token.beginColumn) ;
       n = GraphNodeTemplate();
 emitTriple(cell, nRDFfirst, n,token.beginLine, token.beginColumn) ;
       lastCell = cell ;
@@ -2392,9 +2392,9 @@ Node cell = createListNode( beginLine, beginColumn) ;
       if ( listHead == nRDFnil )
          listHead = cell ;
       if ( lastCell != null )
-          emitTriple(lastCell, nRDFrest, cell, token.beginLine, token.beginColumn) ;
+          emitTripleList(lastCell, nRDFrest, cell, token.beginLine, token.beginColumn) ;
       n = GraphNodePattern();
-emitTriple(cell, nRDFfirst, n, token.beginLine, token.beginColumn) ;
+emitTripleList(cell, nRDFfirst, n, token.beginLine, token.beginColumn) ;
       lastCell = cell ;
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
       case IRIref:
@@ -2434,7 +2434,7 @@ emitTriple(cell, nRDFfirst, n, token.beginLine, token.beginColumn) ;
     }
     jj_consume_token(RPAREN);
 if ( lastCell != null )
-       emitTriple(lastCell, nRDFrest, nRDFnil, token.beginLine, token.beginColumn) ;
+       emitTripleList(lastCell, nRDFrest, nRDFnil, token.beginLine, token.beginColumn) ;
      {if ("" != null) return listHead ;}
     throw new Error("Missing return statement in function");
 }

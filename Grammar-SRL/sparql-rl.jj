@@ -644,7 +644,7 @@ Node CollectionTemplate() :
       if ( listHead == nRDFnil )
          listHead = cell ;
       if ( lastCell != null )
-        emitTriple(lastCell, nRDFrest, cell, token.beginLine, token.beginColumn) ;
+        emitTripleList(lastCell, nRDFrest, cell, token.beginLine, token.beginColumn) ;
     }
     n = GraphNodeTemplate()
     {
@@ -787,18 +787,18 @@ Node CollectionPattern() :
       if ( listHead == nRDFnil )
          listHead = cell ;
       if ( lastCell != null )
-          emitTriple(lastCell, nRDFrest, cell, token.beginLine, token.beginColumn) ;
+          emitTripleList(lastCell, nRDFrest, cell, token.beginLine, token.beginColumn) ;
     }
     n = GraphNodePattern()
     {
-      emitTriple(cell, nRDFfirst, n, token.beginLine, token.beginColumn) ;
+      emitTripleList(cell, nRDFfirst, n, token.beginLine, token.beginColumn) ;
       lastCell = cell ;
     }
   ) +
   // Not * here - "()" is handled separately.
   <RPAREN>
    { if ( lastCell != null )
-       emitTriple(lastCell, nRDFrest, nRDFnil, token.beginLine, token.beginColumn) ;
+       emitTripleList(lastCell, nRDFrest, nRDFnil, token.beginLine, token.beginColumn) ;
      return listHead ; }
 }
 void AnnotationPattern(Node s, Node p, Path path, Node o) : { Node reifId = null ; }

@@ -23,10 +23,7 @@ package org.seaborne.jena.srl.lang.parser;
 
 import static java.util.Objects.requireNonNull;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import org.apache.jena.atlas.lib.InternalErrorException;
 import org.apache.jena.atlas.lib.NotImplemented;
@@ -526,37 +523,59 @@ public class RulesParserBase extends LangParserBase {
 
     // ---- Paths nodes: XXX reset across rules?
 
+    // The SRL does not change pattern blank nodes to variables.
+    // Paths do require variable allocation.
+
     private VarAlloc pathVarAlloc = new VarAlloc(ARQConstants.allocPathVariables);
 
-    // Eventually, a stack
-    private List<ParsedTriple> gathered = new ArrayList<>();
+    // So that triples are in the order written, we need to collect triples for
+    // compound structures like predicate object lists [...] and collections (...)
+    // which generate a blank node to be the object of an earlier triple.
+
+    // Stack gathering lists.
+    private Deque<List<ParsedTriple>> gathered = new ArrayDeque<>();
+    private List<ParsedTriple> currentCollector = null;
     private int gathering = 0;
+
+    private final boolean debugGather = false;
 
     private record ParsedTriple(Node s, Node p, Node o, int line, int column) {}
 
     protected void StartGather() {
-        //System.out.println("StartGather");
+        if ( debugGather )
+            System.out.println("["+gathering+"] StartGather");
+        currentCollector = new ArrayList<>();
+        gathered.addLast(currentCollector);
         gathering++;
     }
 
     protected void StopGather() {
-        //System.out.println("StopGather");
+        if ( debugGather )
+            System.out.println("["+gathering+"] StopGather");
         gathering--;
-        if ( gathering < 0 )
-            gathering = 0;
     }
 
     protected void FlushGather() {
-        //System.out.println("FlushGather");
-        if ( gathering == 0  ) {
-            gathered.forEach(parsed->
+        if ( debugGather )
+            System.out.println("["+gathering+"] FlushGather");
+        if ( gathering == 0 ) {
+            if ( debugGather )
+                System.out.println("To: accTriple: "+gathered);
+            currentCollector.forEach(parsed->
                 accTriple(parsed.s(), parsed.p(), parsed.o(), parsed.line(), parsed.column())
             );
-            gathered.clear();
+            gathered.removeLast();
+            currentCollector = gathered.peekLast();
+        } else {
+            List<ParsedTriple> x = currentCollector;
+            if ( debugGather )
+                System.out.println("To: prevCollector: "+x);
+            gathered.removeLast();
+            currentCollector = gathered.peekLast();
+            x.forEach(parsed->currentCollector.add(parsed));
         }
     }
 
-    // XXX Split head triples from body triples.
     protected void emitTriple(Node s, Node p, Path path, Node o, int line, int column) {
         debug("emitTriple/path", line, column);
         if ( p != null && path != null ) {
@@ -571,32 +590,29 @@ public class RulesParserBase extends LangParserBase {
         PathExpand.pathExpand(pathVarAlloc, s, path, o, (_s,_p,_o)->emitTriple(_s, _p, _o, line, column));
     }
 
-//    // After path expansion.
-//    protected void emitPatternTriple(Node s, Node p, Node o, int line, int column) {
-//        if ( gathering > 0 ) {
-//            System.out.println ("Gather: "+new ParsedTriple(s, p, o, line, column));
-//            gathered.add(new ParsedTriple(s, p, o, line, column));
-//            return;
-//        }
-//        System.out.println("No Gather: "+new ParsedTriple(s, p, o, line, column));
-//        accTriple(s, p, o, line, column);
-//    }
-
     @Override
     protected void emitTriple(Node s, Node p, Node o, int line, int column) {
-        // - worth it? Or context sensitive operations c.f. emittTuple. emitDataTriple and emitTriple calls emitDataTriple
         debug("emitTriple", line, column);
 
         if ( gathering > 0 ) {
-            //System.out.println ("Gather: "+new ParsedTriple(s, p, o, line, column));
-            gathered.add(new ParsedTriple(s, p, o, line, column));
+            if ( debugGather )
+                System.out.println ("Gather["+gathering+"] : "+new ParsedTriple(s, p, o, line, column));
+            currentCollector.add(0, new ParsedTriple(s, p, o, line, column));
             return;
         }
-        //System.out.println("No Gather: "+new ParsedTriple(s, p, o, line, column));
+
+        if ( debugGather )
+                System.out.println("No Gather: "+new ParsedTriple(s, p, o, line, column));
         accTriple(s, p, o, line, column);
+    }
 
-
-        //accTriple(s, p, o, line, column);
+    // Pattern list
+    // Gathering -- add to end of the list
+    protected void emitTripleList(Node s, Node p, Node o, int line, int column) {
+        if ( currentCollector == null )
+            accTriple(s, p, o, line, column);
+        else
+            currentCollector.add(new ParsedTriple(s, p, o, line, column));
     }
 
     protected void emitTuple(Tuple tuple, int line, int column) {
@@ -689,6 +705,9 @@ public class RulesParserBase extends LangParserBase {
 
     private void accTriple(Node s, Node p , Node o, int line, int column) {
         Triple triple = Triple.create(s, p, o);
+        if ( debugGather )
+            System.out.println("accTriple: "+triple);
+
         switch(state) {
             case HEAD -> addHeadEltTriple(triple);
             case BODY -> addBodyEltTriple(triple);
