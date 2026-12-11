@@ -50,6 +50,7 @@ import org.seaborne.jena.srl.sys.TestAppendGraph;
 
     // Working group
     Scripts_SRL_Spec.class,
+    Scripts_SRL_Translation.class,
 
     // Jena extensions
     Scripts_JenaRules.class,

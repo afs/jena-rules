@@ -30,7 +30,7 @@ import org.seaborne.jena.srl.junit.RuleTests;
 
 public class Scripts_SRL_Translation {
 
-    // The WG test suite for translating SRL to SPARQL CONSTRUCT.
+    // The WG examples for translation from SPARQL-RL to SPARQL Query.
 
     @BeforeAll
     public static void beforeClass() {}
