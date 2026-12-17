@@ -75,6 +75,7 @@
       <groupId>org.apache.jena</groupId>
       <artifactId>jena-arq</artifactId>
       <classifier>tests</classifier>
+      <scope>test</scope>
     </dependency>
 
     <dependency>
@@ -97,14 +98,7 @@
       <groupId>org.apache.jena</groupId>
       <artifactId>jena-base</artifactId>
       <classifier>tests</classifier>
-    </dependency>
-
-    <dependency>
-      <groupId>org.apache.jena</groupId>
-      <artifactId>jena-shacl</artifactId>
-      <classifier>tests</classifier>
-      <version>${ver.jena}</version>
-      <optional>true</optional>
+      <scope>test</scope>
     </dependency>
 
     <dependency>
