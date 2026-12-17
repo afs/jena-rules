@@ -265,6 +265,8 @@ public class RulesLibSparql {
         });
         innerQuery.ensureResultVars();
         ElementSubQuery eltSubQuery = new ElementSubQuery(innerQuery);
+        // XXX can eliminate nesting when this the only pattern in the WHERE translation.
+        // That is a SPARQL syntax feature.
         group.addElement(eltSubQuery);
 
         // Check for evaluation errors
