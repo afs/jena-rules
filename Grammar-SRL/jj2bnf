@@ -178,6 +178,8 @@ for $r (@rules) {
         print "\n";
         print "\@terminals\n";
         print "\n" ;
+	## IRIREF/IRIref fixup
+	$ruleBodyStr =~ s/<UCHAR>/UCHAR/;
     }
     ## First part of output.
     ## $rlabel = '[' . $ruleNum .  ']' ;

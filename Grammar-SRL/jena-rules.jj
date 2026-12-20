@@ -1298,11 +1298,10 @@ Expr MultiplicativeExpression() : { Expr expr1, expr2 ; }
 }
 Expr UnaryExpression() : { Expr expr ; }
 {
-  <BANG> expr = PrimaryExpression()
-    { return new E_LogicalNot(expr) ; }
+    expr = PrimaryExpression() { return expr ; }
+  | <BANG> expr = PrimaryExpression() { return new E_LogicalNot(expr) ; }
   | <PLUS> expr = PrimaryExpression() { return new E_UnaryPlus(expr) ; }
   | <MINUS> expr = PrimaryExpression() { return new E_UnaryMinus(expr) ; }
-  | expr = PrimaryExpression() { return expr ; }
 }
 Expr PrimaryExpression() : { Expr expr ; Node n ; }
 {

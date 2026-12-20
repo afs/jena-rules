@@ -447,10 +447,10 @@ NON-TERMINALS
 	NumericExpression	:=	AdditiveExpression
 	AdditiveExpression	:=	MultiplicativeExpression ( <PLUS> MultiplicativeExpression | <MINUS> MultiplicativeExpression | ( NumericLiteralPositive | NumericLiteralNegative ) ( ( <STAR> UnaryExpression ) | ( <SLASH> UnaryExpression ) )* )*
 	MultiplicativeExpression	:=	UnaryExpression ( <STAR> UnaryExpression | <SLASH> UnaryExpression )*
-	UnaryExpression	:=	<BANG> PrimaryExpression
+	UnaryExpression	:=	PrimaryExpression
+		|	<BANG> PrimaryExpression
 		|	<PLUS> PrimaryExpression
 		|	<MINUS> PrimaryExpression
-		|	PrimaryExpression
 	PrimaryExpression	:=	( BrackettedExpression | BuiltInCall | iriOrFunction | RDFLiteral | NumericLiteral | BooleanLiteral | Var | ExprTripleTerm )
 // --------
 	FunctionCall	:=	iri ArgList

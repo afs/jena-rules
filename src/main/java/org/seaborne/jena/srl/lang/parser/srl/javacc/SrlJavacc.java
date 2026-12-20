@@ -3568,24 +3568,6 @@ expr1 = new E_Divide(expr1, expr2) ;
 
   final public Expr UnaryExpression() throws ParseException {Expr expr ;
     switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
-    case BANG:{
-      jj_consume_token(BANG);
-      expr = PrimaryExpression();
-{if ("" != null) return new E_LogicalNot(expr) ;}
-      break;
-      }
-    case PLUS:{
-      jj_consume_token(PLUS);
-      expr = PrimaryExpression();
-{if ("" != null) return new E_UnaryPlus(expr) ;}
-      break;
-      }
-    case MINUS:{
-      jj_consume_token(MINUS);
-      expr = PrimaryExpression();
-{if ("" != null) return new E_UnaryMinus(expr) ;}
-      break;
-      }
     case IRIref:
     case PNAME_NS:
     case PNAME_LN:
@@ -3663,6 +3645,24 @@ expr1 = new E_Divide(expr1, expr2) ;
     case L_TRIPLE:{
       expr = PrimaryExpression();
 {if ("" != null) return expr ;}
+      break;
+      }
+    case BANG:{
+      jj_consume_token(BANG);
+      expr = PrimaryExpression();
+{if ("" != null) return new E_LogicalNot(expr) ;}
+      break;
+      }
+    case PLUS:{
+      jj_consume_token(PLUS);
+      expr = PrimaryExpression();
+{if ("" != null) return new E_UnaryPlus(expr) ;}
+      break;
+      }
+    case MINUS:{
+      jj_consume_token(MINUS);
+      expr = PrimaryExpression();
+{if ("" != null) return new E_UnaryMinus(expr) ;}
       break;
       }
     default:
