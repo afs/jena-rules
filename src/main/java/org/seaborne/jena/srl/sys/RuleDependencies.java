@@ -90,14 +90,20 @@ public class RuleDependencies {
     }
 
     /**
-     * Either node1 is a variable, or node2 is a variable
+     * Either node1 is a variable, or node2 is a variable,
+     * or they are triple terms whose components match.
      */
     private static boolean matches(Node node1, Node node2) {
         if ( Var.isVar(node1) )
             return true;
         if ( Var.isVar(node2) )
             return true;
-        return node1.equals(node2);
+        // Replacing variables in a triple pattern includes replacing
+        // variables inside triple terms, so two triple terms match if
+        // their components match.
+        if ( node1.isTripleTerm() && node2.isTripleTerm() )
+            return dependsOn(node1.getTriple(), node2.getTriple());
+        return node1.sameTermAs(node2);
     }
 
 //    /**
@@ -107,6 +113,6 @@ public class RuleDependencies {
 //        // Order dependent
 //        if ( Var.isVar(node1) )
 //            return true;
-//        return node1.equals(node2);
+//        return node1.sameTermAs(node2);
 //    }
 }
