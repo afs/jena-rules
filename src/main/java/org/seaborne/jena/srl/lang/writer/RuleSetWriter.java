@@ -141,7 +141,7 @@ public class RuleSetWriter {
 
         if ( ruleSet.hasImports() ) {
             for ( var importURI : ruleSet.getImports() ) {
-               out.printf("IMPORT ");
+               out.printf("IMPORTS ");
 
                if ( prefixMap != null ) {
                    String x = prefixMap.abbreviate(importURI);

@@ -25,6 +25,8 @@ import static java.util.Objects.requireNonNull;
 
 import java.util.*;
 
+import org.apache.jena.atlas.AtlasException;
+import org.apache.jena.atlas.lib.EscapeStr;
 import org.apache.jena.atlas.lib.InternalErrorException;
 import org.apache.jena.atlas.lib.NotImplemented;
 import org.apache.jena.atlas.lib.Pair;
@@ -197,6 +199,11 @@ public class RulesParserBase extends LangParserBase {
 
     protected void setGroundedRule(int line, int column) {
         this.isGroundedRule = true;
+    }
+
+    @Override
+    protected void declareVersion(String version, int line, int column) {
+        super.declareVersion(version, line, column);
     }
 
     protected void finishRule(int line, int column) {
@@ -733,6 +740,20 @@ public class RulesParserBase extends LangParserBase {
 
     private void accDataTuple(Tuple tuple, int line, int column) {
         tupleData.add(tuple);
+    }
+
+    /**
+     *  Un-escape \t, \n and unicode escapes.
+     * Use this instead of {@code LangParserLib#unescapeStr} so that the right exception is thrown.
+     */
+    protected String unescapeString(String s, int line, int column) {
+        try {
+            return EscapeStr.unescape(s, '\\', false) ;
+        } catch (AtlasException ex) {
+            String msg = ex.getMessage();
+            profile.getErrorHandler().error(msg, line, column);
+            throw createParseException(msg, line, column) ;
+        }
     }
 
     // To LangParseBase?
