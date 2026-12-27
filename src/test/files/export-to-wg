@@ -2,9 +2,12 @@
 
 DIR="$HOME/W3C/SHACL/rules-shacl-wg/shacl12-test-suite/tests/sparql-rl"
 
-rm -rf "$DIR"
-mkdir $DIR
-cp -r std-tests/* $DIR
+echo "Do not use - the primary copies are in the WG repo" 1>&2 
+exit 1
+
+## rm -rf "$DIR"
+## mkdir $DIR
+## cp -r std-tests/* $DIR
 
 
 ## OLD
