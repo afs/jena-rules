@@ -235,6 +235,13 @@ public class WellFormed {
             if ( ! tracker.inScope.contains(var) ) {
                 throw new NotWellFormedException("Variable in rule head not defined: "+var);
             }
+            return;
+        }
+        if ( term != null && term.isTripleTerm() ) {
+            Triple triple = term.getTriple();
+            checkDefined(tracker, triple.getSubject());
+            checkDefined(tracker, triple.getPredicate());
+            checkDefined(tracker, triple.getObject());
         }
     }
 
@@ -250,8 +257,16 @@ public class WellFormed {
     }
 
     private static void addVarInScope(VarTracker tracker, Node node) {
-        if ( isBodyVar(node) )
+        if ( isBodyVar(node) ) {
             tracker.inScope.add(Var.alloc(node));
+            return;
+        }
+        if ( node != null && node.isTripleTerm() ) {
+            Triple triple = node.getTriple();
+            addVarInScope(tracker, triple.getSubject());
+            addVarInScope(tracker, triple.getPredicate());
+            addVarInScope(tracker, triple.getObject());
+        }
     }
 
     /** A variable that is in use can not be reused by a pattern. */
@@ -262,6 +277,13 @@ public class WellFormed {
                 if ( tracker.inUse.contains(var) )
                     throw new NotWellFormedException("Variable already in use: "+var);
             }
+            return;
+        }
+        if ( term != null && term.isTripleTerm() ) {
+            Triple triple = term.getTriple();
+            checkNotInUse(tracker, triple.getSubject());
+            checkNotInUse(tracker, triple.getPredicate());
+            checkNotInUse(tracker, triple.getObject());
         }
     }
 
